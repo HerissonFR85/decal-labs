@@ -1,0 +1,51 @@
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
+(async()=>{
+ const b=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
+ try {
+ const p=await b.newPage({viewport:{width:1600,height:1000}});
+ const errors=[],network=[];
+ p.on('pageerror',err=>errors.push(String(err)));
+ p.on('request',req=>{if(/^https?:/.test(req.url()))network.push(req.url())});
+ await p.addInitScript(()=>{
+  window.studioSetLanguage=async v=>{window.nativeLocale=v};
+  window.studioGuideHidden=async()=>localStorage.getItem('testHide')==='true';
+  window.studioHideGuide=async v=>{localStorage.setItem('testHide',String(v))};
+  window.studioOpenGuide=async()=>{window.openedGuide=true};
+ });
+ const u=pathToFileURL(path.resolve('desktop/windows/studio.html')).href;
+ await p.goto(u);
+ assert.ok(await p.locator('#languageDialog').isVisible());
+ await p.locator('[data-language=en]').click();
+ await p.getByRole('heading',{name:'Quick start'}).waitFor();
+ assert.equal(await p.locator('html').getAttribute('lang'),'en');
+ assert.equal(await p.evaluate(()=>nativeLocale),'en');
+ assert.match(await p.locator('#hideGuide + span').innerText(),/show again at startup/);
+ await p.locator('#openFullGuide').click();assert.equal(await p.evaluate(()=>openedGuide),true);
+ await p.locator('#hideGuide').check();await p.locator('#closeGuide').click();
+ assert.ok(await p.locator('#quickGuide').isHidden());
+ assert.equal(await p.locator('#newProject').innerText(),'New project');
+ assert.equal(await p.locator('#obj').inputValue(),'Sans gabarit');
+ assert.match(await p.locator('#obj option:checked').innerText(),/No template/i);
+ await p.locator('[data-nav=catalog]').click();
+ await p.locator('#catalogSearch').fill('tanker');
+ assert.match(await p.locator('#catalog').innerText(),/tanker/i);
+ await p.locator('#catalogSearch').fill('billboard round large 01');
+ await p.locator('#catalog button').filter({hasText:'544 × 544'}).click();
+ assert.equal(await p.locator('#pw').inputValue(),'544');
+ await p.locator('[data-nav=library]').click();
+ assert.match(await p.locator('#gallery').innerText(),/No (matching|resources|assets)/i);
+ await p.locator('#helpGuide').click();assert.ok(await p.locator('#quickGuide').isVisible());await p.locator('#closeGuide').click();
+ await p.reload();assert.ok(await p.locator('#languageDialog').isVisible());
+ await p.locator('[data-language=fr]').click();await p.waitForFunction(()=>window.nativeLocale==='fr');
+ assert.ok(await p.locator('#quickGuide').isHidden());assert.equal(await p.locator('#newProject').innerText(),'Nouveau projet');
+ await p.locator('#helpGuide').click();await p.getByRole('heading',{name:'Premiers pas'}).waitFor();
+ await p.locator('#hideGuide').uncheck();await p.locator('#closeGuide').click();
+ assert.equal(await p.evaluate(()=>localStorage.getItem('testHide')),'false');
+ await p.locator('#changeLanguage').click();await p.locator('[data-language=en]').click();assert.equal(await p.locator('#newProject').innerText(),'New project');
+ assert.deepEqual(errors,[]);assert.deepEqual(network,[]);
+ console.log('PASS : FR/EN au lancement, recherche EN, référence inchangée, guide en deux langues, opt-out persistant, aide accessible.');
+ } finally {await b.close()}
+})().catch(err=>{console.error(err);process.exit(1)});

@@ -1,0 +1,43 @@
+const assert=require('node:assert/strict');
+const {chromium}=require('playwright');
+const {pathToFileURL}=require('node:url');
+const path=require('node:path');
+(async()=>{
+ const browser=await chromium.launch({executablePath:process.env.CHROMIUM_PATH||undefined,headless:true});
+ try {
+ const p=await browser.newPage({viewport:{width:3840,height:2160}});
+ const errors=[];p.on('pageerror',e=>errors.push(String(e)));
+ await p.goto(pathToFileURL(path.resolve('desktop/windows/studio.html')).href);await p.locator('[data-language=fr]').click();await p.locator('#closeGuide').click();
+ await p.locator('[data-nav=catalog]').click();
+ assert.equal(await p.locator('#catalog .catalogObject').count(),10);
+ let first=await p.locator('#catalog .catalogObject h3').first().textContent();
+ assert.match(await p.locator('#catalogPages').innerText(),/Page 1 sur 8/);
+ assert.equal(await p.locator('#catalogPages').evaluate(x=>x.getBoundingClientRect().bottom<=innerHeight),true);
+ await p.locator('#catalogPages').getByRole('button',{name:'Page 2',exact:true}).click();
+ assert.notEqual(await p.locator('#catalog .catalogObject h3').first().textContent(),first);
+ assert.equal(await p.locator('#catalogPages [aria-current=page]').innerText(),'Page 2');
+ await p.locator('#catalogSearch').fill('citerne');
+ assert.match(await p.locator('#catalogPages').innerText(),/Page 1 sur 1/);
+ assert.match(await p.locator('#catalog').innerText(),/citerne/i);
+ await p.locator('#catalogSearch').fill('zzz-absent');assert.equal(await p.locator('#catalogPages').isHidden(),true);
+ await p.locator('#catalogSearch').clear();
+ assert.equal(await p.locator('.brand').innerText(),'Décal Labs');
+ assert.equal(await p.locator('.brand + .muted').innerText(),'by hérisson');
+ assert.equal(await p.locator('.brandLogo svg path').count(),4);
+ await p.locator('#catalogSearch').fill('billboard round large 01');
+ assert.equal(await p.locator('#catalog .catalogObject').count(),1);
+ assert.match(await p.locator('#catalog').innerText(),/540 × 540/);
+ assert.match(await p.locator('#catalog').innerText(),/544 × 544/);
+ await p.locator('#catalog button').filter({hasText:'544 × 544'}).click();
+ const measured=await p.evaluate(()=>({frame:active.frame,req:nativeRequest(active,'xx','Billboards',false)}));
+ assert.equal(measured.frame.pw,544);assert.equal(measured.frame.mh,2.69);assert.equal(measured.req.mask,44);assert.equal(measured.req.metersY,.5);
+ await p.locator('[data-nav=catalog]').click();await p.locator('#catalogSearch').clear();
+ const family=await p.locator('#catalogFamily option').nth(1).textContent();await p.locator('#catalogFamily').selectOption({label:family});
+ assert.match(await p.locator('#catalogPages').innerText(),/Page 1 sur/);
+ await p.locator('#catalogFamily').selectOption({label:'Toutes les familles'});
+ await p.setViewportSize({width:1024,height:768});await p.waitForFunction(()=>document.querySelectorAll('.catalogObject').length===3);
+ assert.equal(await p.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
+ assert.deepEqual(errors,[]);
+ console.log('PASS : catalogue 4K avec navigation visible, changement de page, recherche, famille et 1024 × 768.');
+ }finally{await browser.close()}
+})().catch(err=>{console.error(err);process.exit(1)});
