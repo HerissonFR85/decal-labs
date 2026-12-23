@@ -1,5 +1,15 @@
 # Changelog
 
+## 1.9.0
+
+- Separate Windows installer and catalogue with 7,911 references; lazy loading and custom installation location, shortcuts, uninstallation.
+- Signed application and catalogue updates, independent payloads; enabled by default on a fresh install, check at startup and every 30 minutes while open, user can disable from Updates. No forced downloads or installation.
+- Delete selected layers with Undo, refined template tooltips, image scaling and FR/EN guidance.
+- Native branded startup screen restored; report a problem opens the public GitHub issue form, manually submitted by the user.
+- Current reviewable sources: [source/v1.9.0](source/v1.9.0/). The older beta files are retained for history.
+
+
+
 ## Beta V1.1
 
 - Replaced legacy EAI export with the new ExtraAssetsImporter Decals format for both individual and batch exports.

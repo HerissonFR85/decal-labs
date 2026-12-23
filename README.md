@@ -1,70 +1,81 @@
-# Décal Labs · Beta V1.1
+# Décal Labs 1.9.0
 
-**by hérisson** · Éditeur local de décalques pour Cities: Skylines II.  
-[Français](#français) · [English](#english) · [Compiler depuis les sources / Build from source](docs/BUILD.md)
+**By hérisson · La Fabrik Pixels**  
+Éditeur de décalques pour Cities: Skylines II / Decal editor for Cities: Skylines II.
+
+[Français](#français) · [English](#english) · [Versions officielles / Official releases](https://github.com/HerissonFR85/decal-labs/releases) · [Discord de la Cité des Skyliners](https://discord.gg/jj594jnKqr)
+
+**Sources 1.9.0 / 1.9.0 sources :** [source/v1.9.0](source/v1.9.0/) (code, notices et instructions de compilation / code, notices and build instructions). Les dossiers historiques à la racine restent ceux de la Beta 1.1 ; ils sont conservés sans modification. / The historical root source directories belong to Beta 1.1 and are retained unchanged.
 
 ## Français
 
-Décal Labs transforme des PNG en décalques prêts à essayer dans Cities: Skylines II. Le but : pouvoir démarrer avec une seule image sans connaître le format EAI, ou traiter tout un dossier en gardant la main sur les réglages. L’éditeur ne demande ni compte ni envoi de fichiers à un serveur.
+Décal Labs sert à créer des enseignes, publicités, livrées, marquages et autres décalques pour Cities: Skylines II. Le logiciel fonctionne localement, sans compte. Le catalogue livré avec la 1.9.0 comprend **7 911 références**, séparées du programme.
 
-### Essayer la version Windows
+### Installer sous Windows
 
-1. Dans la [release GitHub Beta V1.1](https://github.com/charlodu85/decal-labs/releases/tag/v1.1-beta), télécharge le **ZIP Windows x64** de la Beta V1.1, dans la section Assets.
-2. Décompresse tout le ZIP, puis lance l’exécutable Décal Labs depuis le dossier extrait. Garde le guide HTML à côté si tu veux l’ouvrir depuis l’éditeur.
-3. Choisis **Français** ou **English**. Ouvre **Nouveau projet** et pars d’un PNG, d’un dossier de PNG ou d’un cadre vierge.
+**Prérequis :** Windows 10 ou 11 x64, .NET Framework 4.7 ou ultérieur et Microsoft Edge WebView2 Runtime 131.0.2903.40 ou ultérieur. Les prérequis ne sont pas installés automatiquement. Le moteur de mise à jour .NET 10 est fourni localement.
 
-C’est une version **portable et non signée**. Elle utilise **Microsoft Edge WebView2 Runtime** ; si ce composant manque, l’éditeur peut s’ouvrir dans le navigateur, où l’export natif en dossiers EAI n’est pas disponible. Vérifie la provenance du ZIP si Windows affiche un avertissement. Il n’est pas nécessaire de désactiver les protections.
+1. Dans la [release officielle](https://github.com/HerissonFR85/decal-labs/releases), récupère **Decal-Labs-1.9.0-Setup.exe** et **Decal-Labs-1.9.0-Catalogue.zip**. Ce sont les **deux seuls fichiers nécessaires** pour l'installation hors ligne.
+2. Place-les côte à côte dans le même dossier. **Ne décompresse pas le catalogue.** Ouvre le setup.
+3. **Choisir l’emplacement…** indique où installer l’application. Un dossier vide peut servir directement ; un dossier parent non vide reçoit un sous-dossier dédié. **Choisir le dossier du catalogue…** sert uniquement à retrouver le ZIP s’il n’est pas à côté du setup.
+4. Si le setup propose GitHub au lieu d’installer, vérifie d’abord l’emplacement du ZIP. Tu peux conserver le dossier d’installation de ton choix.
+5. Ouvre Décal Labs via son raccourci ou **Decal-Labs-Launcher.exe** dans le dossier installé.
 
-### Ce que fait l’éditeur
+**Avertissements Windows.** L’installateur 1.9.0 n’est pas signé Authenticode. Vérifie sa provenance et son empreinte SHA-256 dans les sommes officielles de la release. Si ton antivirus détecte une menace ou si les empreintes diffèrent, n’exécute pas le fichier. Ne désactive pas les protections de Windows.
 
-- **Édition 2D :** importer et déplacer les calques, régler précisément l’échelle et l’opacité, conserver la transparence du PNG. Le cadre plein délimite l’export ; les pointillés sont un simple repère. Pas de détourage automatique.
-- **Gabarits facultatifs :** rechercher par objet, famille ou zone de pose, ou créer ses propres cotes. Certaines références reprennent les dimensions relevées dans des fichiers fournis ; les autres sont indicatives. Aucun gabarit n’est annoncé comme validé en jeu, et les visuels de référence ne sont pas inclus.
-- **Aperçu 3D :** faire tourner un support générique pour visualiser le décalque. Ce n’est ni le modèle du jeu ni une simulation de son rendu.
-- **Lots :** parcourir les miniatures, sélectionner les PNG et garder leurs tailles individuelles ou appliquer des réglages communs. Pour EAI, **Normaliser** complète chaque dimension jusqu’au multiple de 4 suivant avec des pixels transparents. Le PNG source n’est ni recadré ni modifié.
-- **Fonctions avancées :** familles de surfaces, profondeur de projection, rectangle de texture, ordre de superposition et priorité du menu. Les réglages peuvent être repris depuis `Material.json` et `Prefab.json`, ou depuis un ancien `decal.json` pour une migration. Les textures ne sont pas reprises.
+### Créer et exporter
 
-**Compatibilité :** export exclusif vers le **nouvel importeur EAI (Decals)**. Chaque dossier contient la texture, `Material.json`, une icône et `Prefab.json` quand nécessaire. L’écriture est testée ; l’import en jeu reste à confirmer. Voir [le protocole de test](docs/EAI-IMPORT.md).
+- **Raccourci Suppr :** retirer le calque sélectionné dans l'éditeur (image, texte ou forme), sans affecter le gabarit ni le fichier original. Annuler restaure le calque. La saisie dans les champs reste inchangée.
+- Les infobulles de gabarits se placent à côté du panneau et les options de mise à jour réagissent immédiatement.
 
-## Captures / Screenshots
+- Projet avec une image, un dossier ou un cadre vierge ; gabarits facultatifs, calques, texte, formes et aperçu 2D/3D.
+- Gabarits et ressources pour panneaux et enseignes, bâtiments et équipements, véhicules, zoo, sports, surfaces et NetLanes. Un NetLane décoratif ne crée pas une route.
+- Sorties **PNG**, **dossier Extra Assets Importer (EAI)**, **Write Everywhere** et **lots**. Valide un export dans le jeu avant de traiter tout un dossier. Les dimensions relevées ou indicatives ne remplacent pas un essai en jeu.
+- [Guide utilisateur FR (PDF)](https://github.com/HerissonFR85/decal-labs/releases/download/v1.9.0/Decal-Labs-1.9.0-Guide-FR.pdf) · [Guide EN (PDF)](https://github.com/HerissonFR85/decal-labs/releases/download/v1.9.0/Decal-Labs-1.9.0-Guide-EN.pdf). Le guide bilingue intégré est aussi accessible via **Guides**.
 
-| Éditeur 2D / 2D editor | Aperçu 3D / 3D preview | Gabarits / Templates |
-| --- | --- | --- |
-| [![Éditeur 2D](docs/screenshots/01-editeur.png)](docs/screenshots/01-editeur.png) | [![Aperçu 3D](docs/screenshots/02-apercu-3d.png)](docs/screenshots/02-apercu-3d.png) | [![Catalogue des gabarits](docs/screenshots/03-catalogue.png)](docs/screenshots/03-catalogue.png) |
+### Mettre à jour, revenir en arrière ou désinstaller
+
+Décal Labs reste utilisable hors ligne. La vérification automatique sur le GitHub officiel est **activée par défaut à la première installation**. Elle contrôle au démarrage puis toutes les 30 minutes tant que l'application est ouverte. Désactive-la dans Mises à jour pour rester hors ligne ; les préférences existantes sont conservées. Aucun téléchargement de mise à jour ni installation automatiques. Le programme et le catalogue peuvent être mis à jour indépendamment ; la signature du manifeste et l’intégrité des fichiers sont vérifiées. Enregistre ton projet avant un redémarrage. Si une version précédente existe, tu peux la sélectionner avec **Version précédente**.
+
+Pour désinstaller, ferme l’application puis passe par **Paramètres Windows → Applications**, ou ouvre le désinstallateur depuis le dossier installé. Le programme, son cache et ses mises à jour gérées sont retirés ; garde tes projets et exports dans un dossier personnel distinct.
+
+**Signaler un problème :** ouvre le formulaire GitHub depuis le menu gauche. Les versions du logiciel et du catalogue sont préremplies ; joins toi-même tes captures et soumets le ticket. Aucun fichier ou journal n'est envoyé automatiquement.
+
+**Besoin d’aide ?** Contacte hérisson sur le [Discord de la Cité des Skyliners](https://discord.gg/jj594jnKqr). Indique ta version de Décal Labs, ton édition de Windows et le message exact. Les [sources de revue](https://github.com/HerissonFR85/decal-labs/releases/download/v1.9.0/Decal-Labs-1.9.0-Source-Review-Complete.zip) sont distinctes du catalogue et de l’installateur.
 
 ## English
 
-Décal Labs is a local decal editor for Cities: Skylines II. It lets beginners start with one PNG without learning the EAI file format first, while giving experienced creators control over folder-sized batches. No account or file upload is required.
+Décal Labs is a local editor for custom signs, ads, liveries, markings and other Cities: Skylines II decals. No user account is required. Version 1.9.0 includes **7,911 catalogue references**, distributed separately from the app.
 
-### Try it on Windows
+### Install on Windows
 
-1. On the [Beta V1.1 release page](https://github.com/charlodu85/decal-labs/releases/tag/v1.1-beta), download the **Windows x64 ZIP** for Beta V1.1, from the Assets section.
-2. Extract the entire ZIP and run the Décal Labs executable from the extracted folder. Keep the HTML guide next to the executable if you want to open it from the editor.
-3. Choose your language, then select **New project** to start with a PNG, a folder of PNGs or a blank canvas.
+**Requirements:** Windows 10 or Windows 11 x64, .NET Framework 4.7 or later, and Microsoft Edge WebView2 Runtime 131.0.2903.40 or later. These prerequisites are not installed automatically. The updater includes a local .NET 10 runtime.
 
-This build is **portable and unsigned**. It uses **Microsoft Edge WebView2 Runtime**. If the runtime is missing, the editor can open in your browser, where native EAI folder export is unavailable. Verify the origin of the ZIP if Windows shows a warning. Do not disable your security protections.
+1. Get **Decal-Labs-1.9.0-Setup.exe** and **Decal-Labs-1.9.0-Catalogue.zip** from the [official release](https://github.com/HerissonFR85/decal-labs/releases). These are the **only two files needed** for offline installation.
+2. Keep them together in the same folder. **Do not extract the catalogue.** Open Setup.
+3. **Choose installation location…** sets where the app is installed. Setup uses an empty folder directly or makes a dedicated subfolder inside a non-empty parent folder. **Choose catalogue folder…** only locates the ZIP if it is not next to Setup.
+4. If Setup offers a GitHub download instead of installing, check the ZIP location first. You can keep your selected installation destination.
+5. Start Décal Labs from its shortcut or **Decal-Labs-Launcher.exe** in the installation folder.
 
-### What you can do
+**Windows warnings.** The 1.9.0 installer is not Authenticode-signed. Verify its source and SHA-256 against the official release checksums. If your antivirus reports a threat or a checksum differs, do not run the file. Do not disable your Windows protections.
 
-- **2D editing:** import and move layers, enter exact scale and opacity values, and preserve PNG transparency. The solid frame marks the exported area; the dashed guide is not exported. There is no automatic background removal.
-- **Optional templates:** search by object, family or placement area, or enter your own dimensions. Some reference sizes come from supplied files; others are estimates. No template is claimed to be validated in game, and the reference artwork is not included.
-- **3D preview:** rotate a generic support to inspect placement. It does not show the actual game asset or reproduce the game’s renderer.
-- **Batch processing:** browse thumbnails, select PNGs and keep individual sizes or apply shared settings. If EAI needs both dimensions to be multiples of four, **Normalize** adds transparent pixels without cropping or modifying the source.
-- **Advanced settings:** set projection layers and depth, texture bounds, draw order and menu priority. Import settings from `Material.json` and `Prefab.json`, or migrate a legacy `decal.json`. Texture files are not included in the settings import.
+### Create and export
 
-**Compatibility:** exports only to the **new EAI importer (Decals)**. Each asset contains its texture, `Material.json`, an icon and `Prefab.json` when needed. File output is tested; in-game import still needs verification. See the [test guide](docs/EAI-IMPORT.md).
+- **Delete shortcut:** remove the selected editor layer (image, text or shape) without deleting its original file or changing the template. Undo restores the layer. Text input fields remain unaffected.
+- Template tooltips sit beside their panels and update preferences respond immediately.
 
-## Sources et dépendances / Source and dependencies
+- Start from one image, a folder or a blank canvas. Use optional templates, layers, text, shapes and 2D/3D previews.
+- Templates and resources cover billboards and signs, buildings and equipment, vehicles, zoo, sports, surfaces and NetLanes. Decorative NetLanes do not create a functional road.
+- Export **PNG**, an **Extra Assets Importer (EAI) folder**, **Write Everywhere**, or **batches**. Test one asset in-game before processing a full folder. Measured or indicative template dimensions are not a substitute for in-game testing.
+- [English user guide (PDF)](https://github.com/HerissonFR85/decal-labs/releases/download/v1.9.0/Decal-Labs-1.9.0-Guide-EN.pdf) · [Guide FR (PDF)](https://github.com/HerissonFR85/decal-labs/releases/download/v1.9.0/Decal-Labs-1.9.0-Guide-FR.pdf). The built-in bilingual guide is available under **Guides**.
 
-Le code est disponible pour inspection. Aucun choix de licence pour le code propre à Décal Labs n’est annoncé ici. Les avis de licence des dépendances sont dans [`desktop/windows/notices`](desktop/windows/notices).
+### Update, roll back or uninstall
 
-The source is available for inspection. No license for Décal Labs’ own code is stated here. Third-party license notices are in [`desktop/windows/notices`](desktop/windows/notices).
+Décal Labs works offline. Automatic checks against the official GitHub release are **enabled by default on first installation**. They run on startup and every 30 minutes while the app is open. Disable them in Updates to stay offline; existing preferences are preserved. Update payload downloads and installations are never automatic. The app and catalogue can update independently; the updater verifies the manifest signature and file integrity. Save your project before restarting. When an earlier version is available, choose **Previous version** to roll back.
 
-### Repository layout
+Close the app, then uninstall it through **Windows Settings → Apps** or the uninstaller in the installation folder. The app, cache and managed updates are removed. Keep your projects and exports in a separate personal folder.
 
-- [src/](src/): editor interface, texture and ZIP engine, template catalog, workflows and translations.
-- [desktop/windows/](desktop/windows/): Windows launcher, native dialogs, high-DPI handling and the new EAI exporter.
-- [tools/](tools/): build scripts and Windows icon tooling.
-- [tests/](tests/): automated tests for the browser editor and export workflows.
-- [docs/](docs/): build instructions, screenshots and EAI verification steps.
+**Report a problem:** open the GitHub form from the left menu. The app/catalogue versions are prefilled; attach screenshots and submit the issue yourself. No files or logs are sent automatically.
 
-The standalone HTML and the Windows app’s embedded HTML are generated build outputs, not the underlying source. See [the changelog](CHANGELOG.md) for what changed.
+**Need help?** Contact hérisson in the [Cité des Skyliners Discord](https://discord.gg/jj594jnKqr). Include your Décal Labs version, Windows edition and the exact message. The [source review archive](https://github.com/HerissonFR85/decal-labs/releases/download/v1.9.0/Decal-Labs-1.9.0-Source-Review-Complete.zip) is separate from the catalogue and Setup.
+

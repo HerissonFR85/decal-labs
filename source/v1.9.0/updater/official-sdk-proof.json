@@ -1,0 +1,9 @@
+{
+  "metadata": "https://builds.dotnet.microsoft.com/dotnet/release-metadata/10.0/releases.json",
+  "release": "10.0.16",
+  "sdk": "10.0.116",
+  "url": "https://builds.dotnet.microsoft.com/dotnet/Sdk/10.0.116/dotnet-sdk-10.0.116-win-x64.zip",
+  "expected_sha512": "30f0bcc16d8652bf324d8012a868decf11a1f43da9992568d6d9b362ddc65c3b1bd3ed5f91756d94c85078ee49103ee6f7054fe90c9d961cb6c2e3c5ee8e3fdf",
+  "actual_sha512": "30f0bcc16d8652bf324d8012a868decf11a1f43da9992568d6d9b362ddc65c3b1bd3ed5f91756d94c85078ee49103ee6f7054fe90c9d961cb6c2e3c5ee8e3fdf",
+  "size": 302387786
+}

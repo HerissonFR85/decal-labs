@@ -1,0 +1,26 @@
+[
+  {
+    "status": "error",
+    "case": "unregistered custom root rejected"
+  },
+  {
+    "status": "error",
+    "case": "missing marker rejected"
+  },
+  {
+    "status": "disabled",
+    "case": "registered accented path accepted"
+  },
+  {
+    "status": "error",
+    "case": "legacy marker rejected custom"
+  },
+  {
+    "status": "error",
+    "case": "wrong uninstaller hash rejected"
+  },
+  {
+    "status": "error",
+    "case": "registry mismatch rejected"
+  }
+]

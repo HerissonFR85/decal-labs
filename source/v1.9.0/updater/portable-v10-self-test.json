@@ -1,0 +1,30 @@
+{
+  "status": "PASS",
+  "checks": 22,
+  "passed": [
+    "disabled causes zero transfers",
+    "bootstrap reuse zero downloads",
+    "catalogue-only update downloads index + changed pack",
+    "app bytes unchanged",
+    "rollback previous generation",
+    "replay after rollback",
+    "app-only update one changed file",
+    "corrupt payload",
+    "corruption retains prior",
+    "truncated payload",
+    "interruption before state commit",
+    "interruption retains prior",
+    "signed invalid index rejected",
+    "invalid index retains prior",
+    "bad signature",
+    "path traversal",
+    "incompatible catalogue schema",
+    "expired manifest",
+    "external redirects rejected",
+    "official CDN redirect accepted",
+    "projects remain unchanged",
+    "no production pin = no network or data"
+  ],
+  "offline": true,
+  "fixtureOnly": true
+}
