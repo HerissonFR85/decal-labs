@@ -115,39 +115,46 @@ namespace DecalLabsSplit {
   }
  }
  sealed class AtelierSplash : Control {
-  readonly Icon logo;readonly System.Windows.Forms.Timer timer;readonly bool english;readonly Stopwatch clock=Stopwatch.StartNew();int phase;string error;
-  static readonly Color Bg=Color.FromArgb(21,21,23), Grid=Color.FromArgb(37,34,32), Accent=Color.FromArgb(255,154,87), White=Color.FromArgb(246,239,231), Muted=Color.FromArgb(188,175,164);
-  public AtelierSplash(Icon brand,bool en){logo=brand;english=en;DoubleBuffered=true;ResizeRedraw=true;BackColor=Bg;Dock=DockStyle.Fill;
+  readonly Bitmap logo;readonly System.Windows.Forms.Timer timer;readonly bool english;readonly Stopwatch clock=Stopwatch.StartNew();int phase;string error;float startFill=0f,targetFill=.08f;long stageAt;
+  static readonly Color Bg=Color.FromArgb(21,21,23), Grid=Color.FromArgb(37,34,32), Card=Color.FromArgb(26,26,28), Edge=Color.FromArgb(69,51,43), Accent=Color.FromArgb(255,154,87), White=Color.FromArgb(246,239,231), Muted=Color.FromArgb(188,175,164);
+  public AtelierSplash(Icon brand,bool en){english=en;DoubleBuffered=true;ResizeRedraw=true;BackColor=Bg;Dock=DockStyle.Fill;
+   using(var stream=typeof(AtelierSplash).Assembly.GetManifestResourceStream("DecalLabs.SplashLogo")){if(stream!=null){using(var image=Image.FromStream(stream))logo=new Bitmap(image);}}
    AccessibleName=en?"Décal Labs loading":"Chargement de Décal Labs";SetStyle(ControlStyles.AllPaintingInWmPaint|ControlStyles.UserPaint|ControlStyles.OptimizedDoubleBuffer,true);
    timer=new System.Windows.Forms.Timer{Interval=33};timer.Tick+=(s,e)=>Invalidate();timer.Start();}
-  public void Stage(int step){phase=step;Invalidate();}
-  public void Finish(){timer.Stop();phase=3;}
+  float FillAt(long now){float t=Math.Max(0f,Math.Min(1f,(now-stageAt)/210f));return startFill+(targetFill-startFill)*t;}
+  public void Stage(int step){long now=clock.ElapsedMilliseconds;startFill=FillAt(now);phase=step;float[] verified={.08f,.38f,.76f,1f};targetFill=verified[Math.Max(0,Math.Min(3,phase))];stageAt=now;Invalidate();}
+  public void Finish(){timer.Stop();phase=3;startFill=targetFill=1f;}
   public void Fail(string detail){error=detail;timer.Stop();Invalidate();}
-  protected override void Dispose(bool disposing){if(disposing)timer.Dispose();base.Dispose(disposing);}
-  protected override void OnPaint(PaintEventArgs e){
-   base.OnPaint(e);var g=e.Graphics;g.Clear(Bg);g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
-   float dpi=Math.Max(1f,DeviceDpi/96f);g.ScaleTransform(dpi,dpi);
-   float w=ClientSize.Width/dpi,h=ClientSize.Height/dpi;if(w<=0||h<=0)return;
-   using(var pen=new Pen(Grid,0.65f)){for(float x=(w%28)/2;x<w;x+=28)g.DrawLine(pen,x,0,x,h);for(float y=(h%28)/2;y<h;y+=28)g.DrawLine(pen,0,y,w,y);}
-   float blockScale=Math.Min(1f,Math.Min(w/540f,h/400f));g.TranslateTransform(w/2,h/2);g.ScaleTransform(blockScale,blockScale);
-   if(logo!=null){using(var display=new Icon(logo,new Size(Math.Max(32,(int)(104*dpi)),Math.Max(32,(int)(104*dpi))))){g.DrawIcon(display,new Rectangle(-52,-151,104,104));}}
+  protected override void Dispose(bool disposing){if(disposing){timer.Dispose();if(logo!=null)logo.Dispose();}base.Dispose(disposing);}
+  static System.Drawing.Drawing2D.GraphicsPath Rounded(RectangleF r,float radius){var path=new System.Drawing.Drawing2D.GraphicsPath();float d=radius*2;path.AddArc(r.X,r.Y,d,d,180,90);path.AddArc(r.Right-d,r.Y,d,d,270,90);path.AddArc(r.Right-d,r.Bottom-d,d,d,0,90);path.AddArc(r.X,r.Bottom-d,d,d,90,90);path.CloseFigure();return path;}
+  protected override void OnPaint(PaintEventArgs e){base.OnPaint(e);Render(e.Graphics,Math.Max(1f,DeviceDpi/96f),ClientSize,FillAt(clock.ElapsedMilliseconds));}
+  void Render(Graphics g,float dpi,Size client,float fill){
+   g.Clear(Bg);g.SmoothingMode=System.Drawing.Drawing2D.SmoothingMode.AntiAlias;g.TextRenderingHint=System.Drawing.Text.TextRenderingHint.ClearTypeGridFit;
+   g.InterpolationMode=System.Drawing.Drawing2D.InterpolationMode.HighQualityBicubic;g.PixelOffsetMode=System.Drawing.Drawing2D.PixelOffsetMode.HighQuality;
+   g.ScaleTransform(dpi,dpi);float w=client.Width/dpi,h=client.Height/dpi;if(w<=0||h<=0)return;
+   using(var pen=new Pen(Grid,.65f)){for(float x=(w%28)/2;x<w;x+=28)g.DrawLine(pen,x,0,x,h);for(float y=(h%28)/2;y<h;y+=28)g.DrawLine(pen,0,y,w,y);}
+   float blockScale=Math.Min(1f,Math.Min(w/570f,h/430f));g.TranslateTransform(w/2,h/2);g.ScaleTransform(blockScale,blockScale);
+   var panel=new RectangleF(-255,-190,510,380);
+   using(var shadow=new SolidBrush(Color.FromArgb(85,0,0,0)))using(var shadowPath=Rounded(new RectangleF(panel.X+2,panel.Y+5,panel.Width,panel.Height),22))g.FillPath(shadow,shadowPath);
+   using(var card=new SolidBrush(Card))using(var border=new Pen(Edge,1.4f))using(var outline=Rounded(panel,22)){g.FillPath(card,outline);g.DrawPath(border,outline);}
+   // DrawImage respects the DPI transform and exact destination rectangle; DrawIcon could overlap text at 225%.
+   if(logo!=null)g.DrawImage(logo,new RectangleF(-50,-145,100,100));
    using(var center=new StringFormat{Alignment=StringAlignment.Center,LineAlignment=StringAlignment.Center,Trimming=StringTrimming.EllipsisCharacter})
    using(var small=new Font("Segoe UI",13,FontStyle.Bold,GraphicsUnit.Pixel))
-   using(var title=new Font("Segoe UI Semibold",52,FontStyle.Bold,GraphicsUnit.Pixel))
+   using(var title=new Font("Segoe UI Semibold",50,FontStyle.Bold,GraphicsUnit.Pixel))
    using(var subtitle=new Font("Segoe UI",18,FontStyle.Regular,GraphicsUnit.Pixel))
-   using(var white=new SolidBrush(White))using(var muted=new SolidBrush(Muted))using(var orange=new SolidBrush(Accent))using(var track=new SolidBrush(Color.FromArgb(53,45,40))){
-    g.DrawString("LA FABRIK PIXELS",small,orange,new RectangleF(-250,-39,500,24),center);
-    g.DrawString("Décal Labs",title,white,new RectangleF(-260,-14,520,68),center);
+   using(var white=new SolidBrush(White))using(var muted=new SolidBrush(Muted))using(var orange=new SolidBrush(Accent))using(var track=new SolidBrush(Color.FromArgb(57,49,44))){
+    g.DrawString("LA FABRIK PIXELS",small,orange,new RectangleF(-230,-28,460,24),center);
+    g.DrawString("Décal Labs",title,white,new RectangleF(-230,-2,460,68),center);
     string status=english?"Loading the workshop…":"Chargement de l’atelier…";
-    if(error!=null){g.DrawString(error,subtitle,muted,new RectangleF(-250,62,500,133),center);return;}
-    g.DrawString(status,subtitle,muted,new RectangleF(-260,56,520,40),center);
-    const float barW=300,barH=6;var bar=new RectangleF(-barW/2,112,barW,barH);g.FillRectangle(track,bar);
-    float[] verified={0.04f,0.38f,0.70f,1f};float done=verified[Math.Max(0,Math.Min(3,phase))];
-    g.FillRectangle(orange,bar.X,bar.Y,bar.Width*done,bar.Height);
-    if(phase<3){float travel=(float)((clock.Elapsed.TotalSeconds*0.8)%1.0);float remaining=bar.Width*(1-done);float segment=Math.Min(42,remaining);float x=bar.X+bar.Width*done+Math.Max(0,remaining-segment)*travel;using(var glow=new SolidBrush(Color.FromArgb(190,255,190,128)))g.FillRectangle(glow,x,bar.Y,segment,bar.Height);}
+    if(error!=null){g.DrawString(error,subtitle,muted,new RectangleF(-230,63,460,117),center);return;}
+    g.DrawString(status,subtitle,muted,new RectangleF(-230,67,460,38),center);
+    var bar=new RectangleF(-150,124,300,8);
+    using(var path=Rounded(bar,4)){g.FillPath(track,path);var state=g.Save();g.SetClip(path);g.FillRectangle(orange,bar.X,bar.Y,bar.Width*Math.Max(0f,Math.Min(1f,fill)),bar.Height);g.Restore(state);}
    }
   }
  }
+
  sealed class Window : Form {
   const string Origin="https://decallabs-split.localhost";
   const string Editor=Origin+"/index.html";

@@ -2,6 +2,8 @@
 
 ## 1.9.0
 
+- Visual installer revision: refined graphical startup screen, delivered through manual reinstallation of 1.9.0; catalogue unchanged.
+
 - Installer hotfix: TLS 1.2 compatibility for official GitHub catalogue download (Windows .NET Framework).
 
 - Separate Windows installer and catalogue with 7,911 references; lazy loading and custom installation location, shortcuts, uninstallation.
