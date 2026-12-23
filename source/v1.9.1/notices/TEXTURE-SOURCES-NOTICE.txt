@@ -1,0 +1,8 @@
+Native 4K source masters (ambientCG, Poly Haven, CC0):
+https://ambientcg.com/a/WoodFloor010
+https://ambientcg.com/a/Concrete048
+https://ambientcg.com/a/Concrete006
+https://ambientcg.com/a/Grass005
+https://polyhaven.com/a/red_sand
+
+Local adaptations: metric templates, repeatable grain and localized wear. Light and dark basketball wood use the approved WoodFloor010 composite, with the dark shade derived by a 5% RGB reduction. Clean concrete uses the Concrete048 base. Lightly cracked concrete contains composite-only localized alpha-derived details supplied and authorised for this release by the project owner; the raw supplied files are not included. No claim is made that the supplied details are CC0. Grass and baseball clay use the listed sources and local adaptations. Concrete006 is an unused historical span in the immutable append bank. Some approved field composites were tested in Cities: Skylines II. Final appearance depends on lighting, terrain, mods and asset placement.

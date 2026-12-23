@@ -1,0 +1,142 @@
+{
+  "wood": {
+    "offset": 1095603633,
+    "length": 16647871,
+    "sha256": "93d5c73f554495118e125f95039ca1c907dcdd7edba15302c066c09f67bd2c22",
+    "width": 4096,
+    "height": 4096
+  },
+  "concrete": {
+    "offset": 1112251504,
+    "length": 19915005,
+    "sha256": "05eac821112e18ac4796f67bf98387a11bfb6a123353b029167bf56109e2a343",
+    "width": 4096,
+    "height": 4096
+  },
+  "grass": {
+    "offset": 1132166509,
+    "length": 30251803,
+    "sha256": "b32aa4f878b5cbae18fa4cd70de988e225a9b6e3c729502e7ff4c9ea6967f7bb",
+    "width": 4096,
+    "height": 4096
+  },
+  "sand": {
+    "offset": 1162418312,
+    "length": 9793299,
+    "sha256": "75bba26b01d037446079974546d4bfc40a0082a998d97e0a99dec57b5b0320ff",
+    "width": 4096,
+    "height": 4096
+  },
+  "sandNormal": {
+    "offset": 1172211611,
+    "length": 17788030,
+    "sha256": "171d18c98cf4fae769aff632d53ea13b2a5b38d38d95c6dbbb4f61926fa6e912",
+    "width": 4096,
+    "height": 4096
+  },
+  "woodCourt": {
+    "offset": 1189999641,
+    "length": 10103276,
+    "sha256": "01aa6cc81649783974da3976c409964032f8d4ad8921d1b2fe8498a4105cabe8",
+    "width": 4096,
+    "height": 2200
+  },
+  "concrete006": {
+    "offset": 1200102917,
+    "length": 7123843,
+    "sha256": "643dd65bb0fcd1a8f6925893e611aa9f2f4de98068d9290ef23d050fdbade9d9",
+    "width": 4096,
+    "height": 4096
+  },
+  "grassField": {
+    "offset": 1219996058,
+    "length": 1028823,
+    "sha256": "6477b7ad0441ae7923aa909fa11a5e900b81141dd16c0590fce249fcd17ed90a",
+    "width": 4096,
+    "height": 2652
+  },
+  "concreteCourt": {
+    "offset": 1221024881,
+    "length": 1680164,
+    "sha256": "08bc33ad72758e2bd90f989add9066b52cfc1aae5e0f9278a0aa68386d0f7f87",
+    "width": 4096,
+    "height": 2200
+  },
+  "sandDarkField": {
+    "offset": 1225884328,
+    "length": 839786,
+    "sha256": "5798c8f525b650182ed11b4c5cd84b572694bed280bd0575e7c73841d720fd4b",
+    "width": 4096,
+    "height": 4096
+  },
+  "sandLightField": {
+    "offset": 1226724114,
+    "length": 831209,
+    "sha256": "60bd4c732cd2db71cafe7dea649c5a087906bbf3a1ba42d89a4322153ef92538",
+    "width": 4096,
+    "height": 4096
+  },
+  "sandMask": {
+    "offset": 1210267303,
+    "length": 131008,
+    "sha256": "7012fa7571d02ba37fde45b1f118ac61631baa89fe0555bebff32b21078a8ebd",
+    "width": 4096,
+    "height": 4096
+  },
+  "sandDarkMask": {
+    "offset": 1227555323,
+    "length": 118636,
+    "sha256": "b32d57507947d905cf9f14ed90cd2b64e89c4c536efb0eff4646f8322f047864",
+    "width": 4096,
+    "height": 4096
+  },
+  "concreteField": {
+    "offset": 1222705045,
+    "length": 3179283,
+    "sha256": "1f1f024adf5313abbdcb9c007a8d5fa9988a068054ca8c5a1bb83fca874673da",
+    "width": 4096,
+    "height": 2652
+  },
+  "concreteCourtPlain": {
+    "offset": 1219037522,
+    "length": 613708,
+    "sha256": "92a452a0c2f3fb6be2e021e0f1ff10be5c0c4e69ae507172d86739b931870fff",
+    "width": 4096,
+    "height": 2200
+  },
+  "concreteFieldPlain": {
+    "offset": 1219651230,
+    "length": 344828,
+    "sha256": "be12e4fc803bfda0978d8a0d0037ceb3543420713fdca9b46735f044ed607497",
+    "width": 4096,
+    "height": 2652
+  },
+  "sandLightMask": {
+    "offset": 1227673959,
+    "length": 118636,
+    "sha256": "b32d57507947d905cf9f14ed90cd2b64e89c4c536efb0eff4646f8322f047864",
+    "width": 4096,
+    "height": 4096
+  },
+  "grassRugby": {
+    "offset": 1227792595,
+    "length": 1029503,
+    "sha256": "c054351e2983fc28c3e2cb44161ea77a34f97e5b244741b2636b9ba779c71c3e",
+    "width": 4096,
+    "height": 2388
+  },
+  "grassNFL": {
+    "offset": 1228822098,
+    "length": 789135,
+    "sha256": "d81f76e44980031eb59bcc2eac059f18f00ea3cfcbe32d893d886228099a0d30",
+    "width": 4032,
+    "height": 1792
+  },
+  "woodCourtLight": {
+    "offset": 1229611233,
+    "length": 7194584,
+    "sha256": "4f3e145e470c6f937fdc87960816e00ae61661ea2123a51e53704000d52914b8",
+    "width": 4096,
+    "height": 2200
+  }
+}
