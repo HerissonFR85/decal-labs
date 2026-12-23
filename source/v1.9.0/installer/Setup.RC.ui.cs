@@ -159,31 +159,49 @@ static partial class Setup {
   Directory.CreateDirectory(d);fetched=Path.Combine(d,a.name);Label info;ProgressBar gauge;
   using(var f=CreateProgress(T("Téléchargement vérifié","Verified download"),out info,out gauge)){
    try{
-    Uri url=new Uri(RepoUrl);int hops=0;HttpWebResponse response;
-    for(;;){
-     if(!AllowedUri(url)||hops>4)throw new IOException(T("Adresse GitHub inattendue.","Unexpected GitHub address."));
-     var req=(HttpWebRequest)WebRequest.Create(url);req.AllowAutoRedirect=false;req.Timeout=15000;req.ReadWriteTimeout=12000;req.UserAgent="DecalLabs-RC-Setup/1.9.0";req.UseDefaultCredentials=false;
-     try{response=(HttpWebResponse)req.GetResponse();}catch(WebException){throw new IOException(T("Catalogue indisponible sur GitHub. Utilise l’archive locale officielle.","Catalogue unavailable on GitHub. Use the official local archive instead."));}
-     int status=(int)response.StatusCode;if(status==200)break;
-     string location=response.Headers["Location"];response.Dispose();
-     if((status!=301&&status!=302&&status!=303&&status!=307&&status!=308)||String.IsNullOrEmpty(location))throw new IOException(T("Réponse GitHub inattendue.","Unexpected GitHub response."));
-     url=new Uri(url,location);hops++;Application.DoEvents();if(cancelWork)throw new OperationCanceledException();
-    }
-    using(response)
-    using(var input=response.GetResponseStream())
-    using(var output=new FileStream(fetched,FileMode.CreateNew,FileAccess.Write,FileShare.None))
-    using(var hash=SHA256.Create()){
-     if(response.ContentLength>=0&&response.ContentLength!=a.size)throw new IOException(T("Taille du catalogue inattendue.","Unexpected catalogue size."));
-     var buffer=new byte[1048576];long done=0;int n;
-     while((n=input.Read(buffer,0,buffer.Length))>0){if(cancelWork)throw new OperationCanceledException();done+=n;if(done>a.size)throw new IOException(T("Archive trop grande.","Archive exceeds expected size."));hash.TransformBlock(buffer,0,n,buffer,0);output.Write(buffer,0,n);gauge.Value=(int)(done*100/a.size);info.Text=T("Téléchargement et vérification : ","Download and verification: ")+(done/1048576)+" / "+(a.size/1048576)+" Mio";Application.DoEvents();}
-     hash.TransformFinalBlock(new byte[0],0,0);
-     if(done!=a.size||Hex(hash.Hash)!=a.sha256)throw new IOException(T("Vérification SHA-256 échouée.","SHA-256 verification failed."));
-     output.Flush(true);
-    }
+    DownloadArchive(a,fetched,delegate(long done,long total){gauge.Value=(int)(done*100/total);info.Text=T("Téléchargement et vérification : ","Download and verification: ")+(done/1048576)+" / "+(total/1048576)+" Mio";Application.DoEvents();},delegate{Application.DoEvents();return cancelWork;});
     bundle=d;
    }finally{f.Tag="done";f.Close();}
   }
 #endif
+ }
+ // Exact downloader shared by the installer and private verification. No URL parameter.
+ static string DownloadFailure(WebException ex){
+  var http=ex.Response as HttpWebResponse;int status=http==null?0:(int)http.StatusCode;if(http!=null)http.Dispose();
+  if(ex.Status==WebExceptionStatus.SecureChannelFailure||ex.Status==WebExceptionStatus.TrustFailure)return T("Connexion HTTPS sécurisée impossible (TLS ou certificat). Vérifie Windows, l'heure et la connexion.","Secure HTTPS connection failed (TLS or certificate). Check Windows, date/time and connection.");
+  if(ex.Status==WebExceptionStatus.Timeout)return T("Le serveur GitHub met trop de temps à répondre. Réessaie.","GitHub is taking too long to respond. Try again.");
+  if(ex.Status==WebExceptionStatus.NameResolutionFailure||ex.Status==WebExceptionStatus.ProxyNameResolutionFailure||ex.Status==WebExceptionStatus.ConnectFailure)return T("Impossible de joindre GitHub. Vérifie la connexion Internet.","Cannot reach GitHub. Check the Internet connection.");
+  if(status==404)return T("Le catalogue officiel est introuvable sur GitHub (HTTP 404). Utilise l’archive locale officielle.","Official catalogue not found on GitHub (HTTP 404). Use the official local archive.");
+  if(status>0)return T("GitHub refuse temporairement l’accès au catalogue (HTTP ","GitHub could not deliver the catalogue (HTTP ")+status+T("). Réessaie ou utilise l’archive locale officielle.","). Retry or use the official local archive.");
+  return T("La connexion au téléchargement GitHub a échoué. Réessaie.","The GitHub download connection failed. Try again.");
+ }
+ static void DownloadArchive(Archive a,string destination,Action<long,long> progress,Func<bool> cancelled){
+  if(a==null||a.name!="Decal-Labs-1.9.0-Catalogue.zip"||a.size<=0||a.size>=1300000000||!System.Text.RegularExpressions.Regex.IsMatch(a.sha256??"","^[0-9a-f]{64}$"))throw new IOException("Catalogue manifest invalid");
+  NoLinks(destination);
+  // .NET Framework's legacy default may be Ssl3|Tls (TLS 1.0); require TLS 1.2 explicitly.
+  ServicePointManager.SecurityProtocol=SecurityProtocolType.Tls12;
+  Uri url=new Uri(RepoUrl);int hops=0;HttpWebResponse response;
+  for(;;){
+   if(cancelled())throw new OperationCanceledException();
+   if(!AllowedUri(url)||hops>4)throw new IOException(T("Adresse GitHub inattendue.","Unexpected GitHub address."));
+   var req=(HttpWebRequest)WebRequest.Create(url);req.AllowAutoRedirect=false;req.Timeout=15000;req.ReadWriteTimeout=12000;req.UserAgent="DecalLabs-RC-Setup/1.9.0";req.UseDefaultCredentials=false;
+   try{response=(HttpWebResponse)req.GetResponse();}catch(WebException ex){throw new IOException(DownloadFailure(ex));}
+   int status=(int)response.StatusCode;if(status==200)break;
+   string location=response.Headers["Location"];response.Dispose();
+   if((status!=301&&status!=302&&status!=303&&status!=307&&status!=308)||String.IsNullOrEmpty(location))throw new IOException(T("Réponse GitHub inattendue.","Unexpected GitHub response."));
+   url=new Uri(url,location);hops++;
+  }
+  using(response)
+  using(var input=response.GetResponseStream())
+  using(var output=new FileStream(destination,FileMode.CreateNew,FileAccess.Write,FileShare.None))
+  using(var hash=SHA256.Create()){
+   if(response.ContentLength>=0&&response.ContentLength!=a.size)throw new IOException(T("Taille du catalogue inattendue.","Unexpected catalogue size."));
+   var buffer=new byte[1048576];long done=0;int n;
+   while((n=input.Read(buffer,0,buffer.Length))>0){if(cancelled())throw new OperationCanceledException();done+=n;if(done>a.size)throw new IOException(T("Archive trop grande.","Archive exceeds expected size."));hash.TransformBlock(buffer,0,n,buffer,0);output.Write(buffer,0,n);progress(done,a.size);}
+   hash.TransformFinalBlock(new byte[0],0,0);
+   if(done!=a.size||Hex(hash.Hash)!=a.sha256)throw new IOException(T("Vérification SHA-256 échouée.","SHA-256 verification failed."));
+   output.Flush(true);
+  }
  }
  static void CleanDownload(){if(fetched==null)return;try{if(File.Exists(fetched))File.Delete(fetched);EmptyDir(Path.GetDirectoryName(fetched));}catch{}}
  static bool GenerationRunning(string profile){

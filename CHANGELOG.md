@@ -2,6 +2,8 @@
 
 ## 1.9.0
 
+- Installer hotfix: TLS 1.2 compatibility for official GitHub catalogue download (Windows .NET Framework).
+
 - Separate Windows installer and catalogue with 7,911 references; lazy loading and custom installation location, shortcuts, uninstallation.
 - Signed application and catalogue updates, independent payloads; enabled by default on a fresh install, check at startup and every 30 minutes while open, user can disable from Updates. No forced downloads or installation.
 - Delete selected layers with Undo, refined template tooltips, image scaling and FR/EN guidance.
